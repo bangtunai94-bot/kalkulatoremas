@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Bang Tun 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8CC7A;
+    --gold-pale: #F5E9C0;
+    --gold-dark: #8B6914;
+    --bg: #0E0C09;
+    --bg2: #151210;
+    --bg3: #1C1810;
+    --surface: #221E15;
+    --surface2: #2A2518;
+    --border: rgba(201,168,76,0.18);
+    --border-bright: rgba(201,168,76,0.4);
+    --text: #F0E8D5;
+    --text-muted: #8A7E68;
+    --text-dim: #5A5040;
+    --red: #C0392B;
+    --green: #2E8B57;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.04) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    background: linear-gradient(to bottom, rgba(201,168,76,0.04), transparent);
+  }
+
+  .logo-area { display: flex; align-items: center; gap: 1rem; }
+
+  .logo-mark {
+    width: 48px; height: 48px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .logo-mark::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.3);
+  }
+  .logo-mark svg { width: 22px; height: 22px; fill: var(--gold); }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  h1 span {
+    display: block;
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-top: 4px;
+  }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 2px;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #3CB371;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* PRICE TICKER */
+  .ticker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .ticker-item {
+    padding: 1.25rem 2rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+    transition: background 0.2s;
+  }
+  .ticker-item:last-child { border-right: none; }
+  .ticker-item:hover { background: rgba(201,168,76,0.03); }
+  .ticker-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .ticker-item:hover::before { opacity: 1; }
+
+  .t-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .t-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--gold-light);
+    letter-spacing: 0.02em;
+  }
+  .t-change {
+    font-size: 0.6rem;
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+  }
+  .down { color: #E57373; }
+  .up { color: #81C784; }
+
+  /* MAIN LAYOUT */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    min-height: calc(100vh - 200px);
+  }
+
+  /* LEFT: CALCULATOR */
+  .calc-area {
+    padding: 2.5rem;
+    border-right: 1px solid var(--border);
+  }
+
+  /* MODE TABS */
+  .mode-tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    width: fit-content;
+  }
+  .mode-tab {
+    padding: 8px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    border-right: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .mode-tab:last-child { border-right: none; }
+  .mode-tab.active {
+    background: var(--gold);
+    color: var(--bg);
+    font-weight: 400;
+  }
+  .mode-tab:not(.active):hover {
+    background: rgba(201,168,76,0.08);
+    color: var(--gold);
+  }
+
+  /* PURITY SELECTOR */
+  .purity-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .purity-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 2rem;
+  }
+  .purity-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 10px 6px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .purity-btn .karat {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .purity-btn.active {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    color: var(--gold-light);
+  }
+  .purity-btn.active .karat { color: var(--gold-light); }
+  .purity-btn:not(.active):hover {
+    border-color: var(--border-bright);
+    background: rgba(201,168,76,0.04);
+  }
+
+  /* INPUTS */
+  .input-section { margin-bottom: 1.5rem; }
+  .field-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .input-row { display: grid; grid-template-columns: 1fr 160px; gap: 10px; }
+
+  input[type="number"], select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    padding: 12px 16px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus, select:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.04);
+  }
+  select {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  select option { background: var(--bg2); }
+
+  /* RESULT */
+  .result-block {
+    border: 1px solid var(--border-bright);
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.02));
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-block::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--gold);
+  }
+  .result-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .result-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 400;
+    color: var(--gold-light);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  /* DETAIL ROWS */
+  .detail-table { width: 100%; border-collapse: collapse; }
+  .detail-table tr { border-bottom: 1px solid var(--border); }
+  .detail-table tr:last-child { border-bottom: none; }
+  .detail-table td {
+    padding: 8px 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+  .detail-table td:first-child { color: var(--text-muted); }
+  .detail-table td:last-child { text-align: right; color: var(--text); }
+
+  /* RIGHT: CONVERTER PANEL */
+  .side-panel { padding: 2.5rem 2rem; }
+
+  .panel-section { margin-bottom: 2.5rem; }
+  .panel-section-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    color: var(--gold-dark);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .conv-table { width: 100%; border-collapse: collapse; }
+  .conv-table tr { border-bottom: 1px solid var(--border); transition: background 0.15s; cursor: default; }
+  .conv-table tr:last-child { border-bottom: none; }
+  .conv-table tr:hover { background: rgba(201,168,76,0.04); }
+  .conv-table td { padding: 9px 4px; font-size: 0.68rem; letter-spacing: 0.05em; }
+  .conv-table td:first-child { color: var(--text-muted); }
+  .conv-table td:last-child { text-align: right; color: var(--gold-light); font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; }
+
+  /* UNIT CONVERTER */
+  .unit-conv-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .unit-conv-inputs input, .unit-conv-inputs select {
+    font-size: 0.85rem;
+    padding: 8px 10px;
+  }
+
+  /* FORMULA NOTE */
+  .formula-note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1rem;
+    margin-top: 1.5rem;
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+  }
+  .formula-note strong { color: var(--text-muted); font-weight: 400; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+
+  /* PANEL VISIBILITY */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .ticker { grid-template-columns: repeat(2, 1fr); }
+    main { grid-template-columns: 1fr; }
+    .calc-area { border-right: none; border-bottom: 1px solid var(--border); }
+    header { flex-direction: column; align-items: flex-start; }
+    .purity-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 600px) {
+    header, .calc-area, .side-panel { padding: 1.25rem; }
+    .ticker-item { padding: 1rem; }
+    .ticker { grid-template-columns: repeat(2, 1fr); }
+    .input-row { grid-template-columns: 1fr; }
+    h1 { font-size: 1.3rem; }
+    .result-value { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <h1>
+      Calculator Bang Tun
+      <span>2026 · HARGA SEMASA EMAS</span>
+    </h1>
+  </div>
+  <div class="live-badge">
+    <span class="live-dot"></span>
+    <span>HARGA DIKEMASKINI · 11 MEI 2026 · RM 640/g</span>
+  </div>
+</header>
+
+<div class="ticker">
+  <div class="ticker-item">
+    <div class="t-label">Emas 999 · per gram</div>
+    <div class="t-price">RM 640.00</div>
+    <div class="t-change up">▲ Harga Hari Ini · 11 Mei 2026</div>
+  </div>
+  <div class="ticker-item">
+    <div class="t-label">Emas 916 · per gram</div>
+    <div class="t-price">RM 586.24</div>
+    <div class="t-change">22 Karat</div>
+  </div>
+  <div class="ticker-item">
+    <div class="t-label">Emas 750 · per gram</div>
+    <div class="t-price">RM 480.00</div>
+    <div class="t-change">18 Karat</div>
+  </div>
+  <div class="ticker-item">
+    <div class="t-label">USD / MYR</div>
+    <div class="t-price">3.9262</div>
+    <div class="t-change">Gold dunia ~USD 3,318/oz</div>
+  </div>
+</div>
+
+<main>
+  <!-- LEFT CALCULATOR -->
+  <div class="calc-area">
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="setMode('berat')">Berat → Nilai</button>
+      <button class="mode-tab" onclick="setMode('nilai')">Nilai → Berat</button>
+    </div>
+
+    <div class="purity-label">Kemurnian Emas</div>
+    <div class="purity-grid">
+      <button class="purity-btn active" onclick="setPurity(999, this)">
+        <span class="karat">999</span>24 Karat
+      </button>
+      <button class="purity-btn" onclick="setPurity(916, this)">
+        <span class="karat">916</span>22 Karat
+      </button>
+      <button class="purity-btn" onclick="setPurity(750, this)">
+        <span class="karat">750</span>18 Karat
+      </button>
+      <button class="purity-btn" onclick="setPurity(375, this)">
+        <span class="karat">375</span>9 Karat
+      </button>
+    </div>
+
+    <!-- PANEL: BERAT → NILAI -->
+    <div id="panel-berat" class="panel active">
+      <div class="input-section">
+        <span class="field-label">Masukkan Berat</span>
+        <div class="input-row">
+          <input type="number" id="weight" value="10" min="0.001" step="0.001" oninput="calcBerat()">
+          <select id="unit" onchange="calcBerat()">
+            <option value="gram">Gram (g)</option>
+            <option value="tola">Tola</option>
+            <option value="tael">Tael / Tahil</option>
+            <option value="troy">Troy Ounce</option>
+            <option value="kg">Kilogram (kg)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-block">
+        <div class="result-label">Anggaran Nilai</div>
+        <div class="result-value" id="result-berat">RM 5,933.75</div>
+      </div>
+
+      <table class="detail-table">
+        <tr>
+          <td>Berat dalam gram</td>
+          <td id="d-gram">10.000 g</td>
+        </tr>
+        <tr>
+          <td>Harga per gram (kemurnian)</td>
+          <td id="d-ppg">RM 593.375</td>
+        </tr>
+        <tr>
+          <td>Nilai dalam USD</td>
+          <td id="d-usd">USD 1,511.46</td>
+        </tr>
+        <tr>
+          <td>Nilai per troy ounce</td>
+          <td id="d-troy-val">RM 18,450.26</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- PANEL: NILAI → BERAT -->
+    <div id="panel-nilai" class="panel">
+      <div class="input-section">
+        <span class="field-label">Masukkan Nilai (RM)</span>
+        <div class="input-row">
+          <input type="number" id="rm-input" value="5000" min="1" step="1" oninput="calcNilai()">
+          <select id="currency" onchange="calcNilai()">
+            <option value="MYR">MYR (RM)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-block">
+        <div class="result-label">Anggaran Berat</div>
+        <div class="result-value" id="result-nilai">8.428 g</div>
+      </div>
+
+      <table class="detail-table">
+        <tr>
+          <td>Dalam gram</td>
+          <td id="n-gram">8.428 g</td>
+        </tr>
+        <tr>
+          <td>Dalam tola</td>
+          <td id="n-tola">0.7225 tola</td>
+        </tr>
+        <tr>
+          <td>Dalam tael (tahil)</td>
+          <td id="n-tael">0.2229 tael</td>
+        </tr>
+        <tr>
+          <td>Dalam troy ounce</td>
+          <td id="n-troy">0.2711 troy oz</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="formula-note">
+      <strong>Nota:</strong> Harga rujukan emas 999 pada 11 Mei 2026 ialah RM640.00/gram.<br>
+      Harga karat lain dikira berdasarkan purity ratio (916/999, 750/999 dll).<br>
+      Harga sebenar mungkin berbeza mengikut dealer, kedai emas, atau platform pelaburan.
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="side-panel">
+
+    <div class="panel-section">
+      <div class="panel-section-title">Penukar Unit Berat</div>
+      <div class="unit-conv-inputs">
+        <input type="number" id="uc-val" value="1" min="0.001" step="0.001" oninput="calcUnitConv()">
+        <select id="uc-from" onchange="calcUnitConv()">
+          <option value="gram">Gram</option>
+          <option value="tola">Tola</option>
+          <option value="tael">Tael</option>
+          <option value="troy">Troy oz</option>
+          <option value="kg">Kilogram</option>
+          <option value="oz">Ounce</option>
+        </select>
+      </div>
+      <table class="conv-table">
+        <tr><td>Gram</td><td id="uc-gram">1.0000</td></tr>
+        <tr><td>Tola</td><td id="uc-tola">0.0857</td></tr>
+        <tr><td>Tael / Tahil</td><td id="uc-tael">0.0264</td></tr>
+        <tr><td>Troy Ounce</td><td id="uc-troy">0.0322</td></tr>
+        <tr><td>Kilogram</td><td id="uc-kg">0.0010</td></tr>
+        <tr><td>Ounce biasa</td><td id="uc-oz">0.0353</td></tr>
+      </table>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Kadar Semua Kemurnian</div>
+      <table class="conv-table">
+        <tr><td>999 · 24K (per gram)</td><td>RM 640.00</td></tr>
+        <tr><td>916 · 22K (per gram)</td><td>RM 586.24</td></tr>
+        <tr><td>750 · 18K (per gram)</td><td>RM 480.00</td></tr>
+        <tr><td>585 · 14K (per gram)</td><td>RM 374.40</td></tr>
+        <tr><td>375 · 9K (per gram)</td><td>RM 240.00</td></tr>
+        <tr><td>999 · per troy oz</td><td>RM 19,907</td></tr>
+        <tr><td>999 · per tael</td><td>RM 24,191</td></tr>
+        <tr><td>999 · per kg</td><td>RM 640,000</td></tr>
+      </table>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Rujukan Harga Semasa</div>
+      <table class="conv-table">
+        <tr><td>Emas dunia (spot)</td><td>USD 3,318/oz</td></tr>
+        <tr><td>USD / MYR</td><td>3.9262</td></tr>
+        <tr><td>Perak 999 / gram</td><td>RM 10.82</td></tr>
+        <tr><td>Sumber</td><td>hargaemas.my</td></tr>
+      </table>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <span>Data rujukan · 11 Mei 2026 · Petaling Jaya, Selangor</span>
+  <span>Bukan nasihat kewangan · Semak harga terkini di sumber rasmi</span>
+</footer>
+
+<script>
+  const PRICE_999 = 640.00;
+  const USDMYR = 3.9262;
+  const PRICES = {
+    999: PRICE_999,
+    916: PRICE_999 * 0.916,
+    750: PRICE_999 * 0.750,
+    375: PRICE_999 * 0.375
+  };
+  const TO_GRAM = { gram: 1, tola: 11.6638, tael: 37.799, troy: 31.1035, kg: 1000, oz: 28.3495 };
+
+  let currentPurity = 999;
+
+  function fmt(n, dec=2) {
+    return n.toLocaleString('ms-MY', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function setMode(mode) {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('panel-' + mode).classList.add('active');
+    if (mode === 'berat') calcBerat();
+    else calcNilai();
+  }
+
+  function setPurity(p, btn) {
+    currentPurity = p;
+    document.querySelectorAll('.purity-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calcBerat(); calcNilai();
+  }
+
+  function calcBerat() {
+    const w = parseFloat(document.getElementById('weight').value) || 0;
+    const u = document.getElementById('unit').value;
+    const grams = w * TO_GRAM[u];
+    const price = PRICES[currentPurity];
+    const val = grams * price;
+    const troy = grams / TO_GRAM['troy'];
+
+    document.getElementById('result-berat').textContent = 'RM ' + fmt(val);
+    document.getElementById('d-gram').textContent = fmt(grams, 3) + ' g';
+    document.getElementById('d-ppg').textContent = 'RM ' + fmt(price, 3);
+    document.getElementById('d-usd').textContent = 'USD ' + fmt(val / USDMYR);
+    document.getElementById('d-troy-val').textContent = 'RM ' + fmt(troy * price * TO_GRAM['troy'] / 1);
+  }
+
+  function calcNilai() {
+    const cur = document.getElementById('currency').value;
+    let rm = parseFloat(document.getElementById('rm-input').value) || 0;
+    if (cur === 'USD') rm = rm * USDMYR;
+
+    const price = PRICES[currentPurity];
+    const grams = rm / price;
+
+    document.getElementById('result-nilai').textContent = fmt(grams, 4) + ' g';
+    document.getElementById('n-gram').textContent = fmt(grams, 4) + ' g';
+    document.getElementById('n-tola').textContent = fmt(grams / TO_GRAM['tola'], 4) + ' tola';
+    document.getElementById('n-tael').textContent = fmt(grams / TO_GRAM['tael'], 4) + ' tael';
+    document.getElementById('n-troy').textContent = fmt(grams / TO_GRAM['troy'], 4) + ' troy oz';
+  }
+
+  function calcUnitConv() {
+    const v = parseFloat(document.getElementById('uc-val').value) || 0;
+    const from = document.getElementById('uc-from').value;
+    const grams = v * TO_GRAM[from];
+    document.getElementById('uc-gram').textContent = fmt(grams, 4);
+    document.getElementById('uc-tola').textContent = fmt(grams / TO_GRAM['tola'], 4);
+    document.getElementById('uc-tael').textContent = fmt(grams / TO_GRAM['tael'], 4);
+    document.getElementById('uc-troy').textContent = fmt(grams / TO_GRAM['troy'], 4);
+    document.getElementById('uc-kg').textContent = fmt(grams / 1000, 6);
+    document.getElementById('uc-oz').textContent = fmt(grams / TO_GRAM['oz'], 4);
+  }
+
+  calcBerat(); calcNilai(); calcUnitConv();
+</script>
+</body>
+</html>
